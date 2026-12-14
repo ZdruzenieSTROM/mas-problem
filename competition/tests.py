@@ -18,16 +18,16 @@ from competition.models import (Competitor, CompetitorGroup,
                                 Level, Payment, Problem, Submission)
 
 
-@override_settings(FAKTURY_ENABLED=False, FAKTURY_API_KEY="test-placeholder")
-class FakturyDisabledTest(SimpleTestCase):
+@override_settings(FAKTURY_API_KEY="")
+class FakturyWithoutKeyTest(SimpleTestCase):
     @patch("competition.invoice_handler.requests.Session.request")
     def test_sending_invoice_is_skipped(self, request):
         Payment().send_invoice()
         request.assert_not_called()
 
     @patch("competition.invoice_handler.requests.Session.request")
-    def test_invoice_client_rejects_requests_when_disabled(self, request):
-        with self.assertRaisesMessage(ImproperlyConfigured, "Faktury integration is disabled."):
+    def test_invoice_client_rejects_requests_without_a_key(self, request):
+        with self.assertRaisesMessage(ImproperlyConfigured, "Faktury requires an API key."):
             InvoiceSession()
         request.assert_not_called()
 

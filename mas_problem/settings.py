@@ -153,7 +153,6 @@ ACCOUNT_FORMS = {
 }
 
 ####### Faktury ##############
-FAKTURY_ENABLED = True
 FAKTURY_API_KEY = os.environ.get("FAKTURY_API_KEY", "")
 INVOICE_ISSUER = 'Mgr. Peter Kovács'
 

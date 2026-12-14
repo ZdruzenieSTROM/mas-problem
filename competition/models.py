@@ -458,7 +458,7 @@ class Payment(models.Model):
 
     def send_invoice(self):
         """Zaslanie informácií k platbe"""
-        if not settings.FAKTURY_ENABLED:
+        if not settings.FAKTURY_API_KEY:
             return
 
         if self.invoice_code is None:

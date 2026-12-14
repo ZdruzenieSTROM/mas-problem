@@ -34,8 +34,8 @@ uv pip compile --universal --python-version 3.15 requirements-dev.in -o requirem
 The unused `nose`/`django-nose` dependencies were removed; tests use Django's
 standard test runner.
 
-CI supplies dummy environment values for `DJANGO_SECRET_KEY` and
-`FAKTURY_API_KEY` and uses an in-memory email backend.
+CI supplies a dummy value for `DJANGO_SECRET_KEY` and uses an in-memory email
+backend.
 
 From the repository root, load the CI overrides with
 `DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml`. The overrides use in-memory
@@ -44,7 +44,6 @@ SQLite and email, and collect static files in `/tmp/strom-mas-problem-static`.
 ```sh
 export DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml
 export DJANGO_SECRET_KEY=ci-only-not-for-deployment
-export FAKTURY_API_KEY=ci-only-not-for-deployment
 python manage.py check
 python manage.py migrate --noinput
 python manage.py test --noinput
@@ -69,9 +68,10 @@ Django uses `mas_problem.settings` for local runs and deployments.
 Local runs write email to `emails/` and use a development signing key by
 default. Set `DJANGO_SECRET_KEY` in the environment to retain an existing key.
 Deployed environments require that variable and load their public settings
-from the YAML file mounted by strom-infra. Set `FAKTURY_API_KEY` to use the
-invoicing integration locally. Deployed environments require a Faktury key.
-The deployed test environment sends invoice requests with `apitest=1`.
+from the YAML file mounted by strom-infra. Faktury is inactive when
+`FAKTURY_API_KEY` is unset, which is the local default. Deployed environments
+require a key. The deployed test environment sends invoice requests with
+`apitest=1`.
 
 Run **Deploy via strom-infra** on `master` to publish the Docker image to GHCR,
 commit its source-SHA tag to the infrastructure repository, and dispatch deployment.

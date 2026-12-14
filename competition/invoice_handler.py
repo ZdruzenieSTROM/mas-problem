@@ -28,8 +28,8 @@ class InvoiceSession:
 
     def __send_request(self, method: str, data: dict):
         """Request to Faktury"""
-        if not settings.FAKTURY_ENABLED:
-            raise ImproperlyConfigured("Faktury integration is disabled.")
+        if not settings.FAKTURY_API_KEY:
+            raise ImproperlyConfigured("Faktury requires an API key.")
 
         return self.session.get(
             f'https://www.faktury-online.com/api/{method}',
