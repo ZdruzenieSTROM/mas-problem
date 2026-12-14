@@ -1,15 +1,32 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 import shutil
 import tempfile
 
 from django.contrib.auth.models import Permission, User
+from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils.timezone import now
 
-from competition.models import Competitor, Game, Level, Problem, Submission
+from competition.invoice_handler import InvoiceSession
+from competition.models import Competitor, Game, Level, Payment, Problem, Submission
+
+
+@override_settings(FAKTURY_ENABLED=False, FAKTURY_API_KEY="test-placeholder")
+class FakturyDisabledTest(SimpleTestCase):
+    @patch("competition.invoice_handler.requests.Session.request")
+    def test_sending_invoice_is_skipped(self, request):
+        Payment().send_invoice()
+        request.assert_not_called()
+
+    @patch("competition.invoice_handler.requests.Session.request")
+    def test_invoice_client_rejects_requests_when_disabled(self, request):
+        with self.assertRaisesMessage(ImproperlyConfigured, "Faktury integration is disabled."):
+            InvoiceSession()
+        request.assert_not_called()
 
 
 class AverageCorrectSubmissionTest(TestCase):

@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.timezone import now
 
 
@@ -27,6 +28,9 @@ class InvoiceSession:
 
     def __send_request(self, method: str, data: dict):
         """Request to Faktury"""
+        if not settings.FAKTURY_ENABLED:
+            raise ImproperlyConfigured("Faktury integration is disabled.")
+
         return self.session.get(
             f'https://www.faktury-online.com/api/{method}',
             params={
