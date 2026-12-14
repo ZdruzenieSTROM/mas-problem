@@ -6,7 +6,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      DJANGO_SETTINGS_MODULE: mas_problem.settings_ci
+      DJANGO_EXTRA_CONFIG_FILE: .github/ci-settings.yaml
       DJANGO_SECRET_KEY: ci-only-not-for-deployment
       FAKTURY_API_KEY: ci-only-not-for-deployment
     steps:

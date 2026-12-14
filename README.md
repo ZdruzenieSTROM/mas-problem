@@ -37,13 +37,12 @@ standard test runner.
 CI supplies dummy environment values for `DJANGO_SECRET_KEY` and
 `FAKTURY_API_KEY` and uses an in-memory email backend.
 
-Run isolated checks with `DJANGO_SETTINGS_MODULE=mas_problem.settings_ci`
-(and the dummy secret environment variables shown in `.github/workflows/ci.yaml`
-where required). This selects an in-memory SQLite database and in-memory email,
-and collects static files under the system temporary directory:
+From the repository root, load the CI overrides with
+`DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml`. The overrides use in-memory
+SQLite and email, and collect static files in `/tmp/strom-mas-problem-static`.
 
 ```sh
-export DJANGO_SETTINGS_MODULE=mas_problem.settings_ci
+export DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml
 export DJANGO_SECRET_KEY=ci-only-not-for-deployment
 export FAKTURY_API_KEY=ci-only-not-for-deployment
 python manage.py check

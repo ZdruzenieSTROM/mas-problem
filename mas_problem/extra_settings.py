@@ -1,4 +1,4 @@
-"""Load optional YAML overrides for the managed deployment."""
+"""Load optional YAML overrides for Django settings."""
 
 from os import environ
 from pathlib import Path
