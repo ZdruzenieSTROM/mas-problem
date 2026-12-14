@@ -1,12 +1,3 @@
-from .extra_settings import load_extra_settings
-from .test_settings import *  # pylint: disable=unused-wildcard-import, wildcard-import
+"""Compatibility import for the previous Django settings module."""
 
-DEBUG = False
-
-ALLOWED_HOSTS = [
-    "masproblem.strom.sk",
-]
-
-INSTALLED_APPS = [*INSTALLED_APPS, "dockerflow.django"]
-
-globals().update(load_extra_settings())
+from . import *  # noqa: F403

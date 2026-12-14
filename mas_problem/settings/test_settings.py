@@ -1,9 +1,3 @@
-from .settings import * # pylint: disable=unused-wildcard-import, wildcard-import
+"""Compatibility import for the previous Django settings module."""
 
-ALLOWED_HOSTS = [
-    'masproblemtest.strom.sk',
-]
-
-USE_X_FORWARDED_HOST = True
-
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+from . import *  # noqa: F403

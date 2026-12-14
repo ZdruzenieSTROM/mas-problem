@@ -3,6 +3,13 @@ Online súťaž Máš problém?!
 
 ## Deployment
 
+Django uses `mas_problem.settings` for local runs and deployments.
+Local runs write email to `emails/` and use a development signing key by
+default. Set `DJANGO_SECRET_KEY` in the environment to retain an existing key.
+Deployed environments require that variable and load their public settings
+from the YAML file mounted by strom-infra. Set `FAKTURY_API_KEY` to use the
+invoicing integration locally. The deployed application requires it.
+
 Run **Deploy via strom-infra** on `master` to publish the Docker image to GHCR,
 commit its source-SHA tag to the infrastructure repository, and dispatch deployment.
 Set the `STROM_INFRA_DEPLOY_APP_CLIENT_ID` Actions variable and the
