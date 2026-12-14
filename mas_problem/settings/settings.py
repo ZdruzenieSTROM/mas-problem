@@ -26,7 +26,7 @@ def read_secret(secret_name: str) -> str:
 
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = read_secret('django_secret_key.txt')
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or read_secret('django_secret_key.txt')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -154,7 +154,7 @@ ACCOUNT_FORMS = {
 }
 
 ####### Faktury ##############
-FAKTURY_API_KEY = read_secret('faktury_api_key.txt')
+FAKTURY_API_KEY = os.environ.get('FAKTURY_API_KEY') or read_secret('faktury_api_key.txt')
 INVOICE_ISSUER = 'Mgr. Peter Kovács'
 
 
