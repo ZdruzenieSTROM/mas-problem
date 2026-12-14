@@ -3,9 +3,7 @@ Online súťaž Máš problém?!
 
 ## Runtime and dependency updates
 
-Use CPython 3.15 (tested with 3.15.2) and Django 6.1.3. These are the current
-stable [Python](https://www.python.org/downloads/source/) and
-[Django](https://www.djangoproject.com/download/) releases as of 2026-11-28.
+Use CPython 3.15 and Django 6.1.4.
 The supported Python series is recorded in `.python-version`.
 
 Create a fresh environment when switching Python versions:
@@ -36,19 +34,16 @@ uv pip compile --universal --python-version 3.15 requirements-dev.in -o requirem
 The unused `nose`/`django-nose` dependencies were removed; tests use Django's
 standard test runner.
 
-Secret files under `.secrets` still work. Environment variables can also supply
-`DJANGO_SECRET_KEY` and `FAKTURY_API_KEY`. CI uses dummy values and the in-memory
-email backend; it never needs deployment secrets.
+CI supplies a dummy value for `DJANGO_SECRET_KEY` and uses an in-memory email
+backend.
 
-Run isolated checks with `DJANGO_SETTINGS_MODULE=mas_problem.settings_ci`
-(and the dummy secret environment variables shown in `.github/workflows/ci.yaml`
-where required). This selects an in-memory SQLite database and in-memory email,
-and collects static files under the system temporary directory:
+From the repository root, load the CI overrides with
+`DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml`. The overrides use in-memory
+SQLite and email, and collect static files in `/tmp/strom-mas-problem-static`.
 
 ```sh
-export DJANGO_SETTINGS_MODULE=mas_problem.settings_ci
+export DJANGO_EXTRA_CONFIG_FILE=.github/ci-settings.yaml
 export DJANGO_SECRET_KEY=ci-only-not-for-deployment
-export FAKTURY_API_KEY=ci-only-not-for-deployment
 python manage.py check
 python manage.py migrate --noinput
 python manage.py test --noinput
@@ -64,7 +59,24 @@ API, and allauth's required account middleware and current settings are enabled.
 PDF certificate uploads use maintained `pypdf` in place of `PyPDF2`; the upload
 regression test verifies that an individual certificate page is saved and readable.
 
-The deployment image uses `python:3.15-trixie`. Daphne is pinned in the runtime
-lock instead of installed separately without a version. Local validation includes
-HTTP startup through Daphne. CI also builds the deployment image on Linux;
-Docker is not installed on the local validation host.
+The deployment image uses `python:3.15-trixie` and starts Gunicorn. CI builds
+the deployment image on Linux.
+
+## Deployment
+
+Django uses `mas_problem.settings` for local runs and deployments.
+Local runs write email to `emails/` and use a development signing key by
+default. Set `DJANGO_SECRET_KEY` in the environment to retain an existing key.
+Deployed environments require that variable and load their public settings
+from the YAML file mounted by strom-infra. Paid registrations require
+`FAKTURY_API_KEY` for invoicing. The deployed test environment sends invoice
+requests with `apitest=1`.
+
+Run **Deploy via strom-infra** on `master` to publish the Docker image to GHCR,
+commit its source-SHA tag to the infrastructure repository, and dispatch deployment.
+Set the `STROM_INFRA_DEPLOY_APP_CLIENT_ID` Actions variable and the
+`STROM_INFRA_DEPLOY_APP_PRIVATE_KEY` Actions secret in this repository. Server
+configuration, Django secrets, and first-cutover instructions are in
+[strom-infra](https://github.com/ZdruzenieSTROM/strom-infra/blob/master/deploy/README.md).
+
+Run **Deploy Máš problém test via strom-infra** to promote to the separate test environment.

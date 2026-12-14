@@ -4,11 +4,13 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
+from dockerflow.django.views import heartbeat
 
 from competition.views import (LoginFormView, SignUpView,
                                 protected_certificate_view)
 
 urlpatterns = [
+    path("health/ready", heartbeat, name="health_ready"),
     path('admin/', admin.site.urls),
     path('', include('competition.urls', namespace='competition')),
     

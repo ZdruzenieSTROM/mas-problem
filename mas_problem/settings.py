@@ -13,23 +13,18 @@ https://docs.djangoproject.com/en/4.1/ref/settings/
 import os
 from pathlib import Path
 
+from .extra_settings import load_extra_settings
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-def read_secret(secret_name: str) -> str:
-    env_name = secret_name.removesuffix('.txt').upper()
-    if env_name in os.environ:
-        return os.environ[env_name]
-    with open(os.path.join(BASE_DIR, '.secrets', secret_name)) as secret_file:
-        return secret_file.readline()
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = read_secret('django_secret_key.txt')
+# The deployment workflow supplies the signing key through the environment.
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-strom-local-development-only")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -47,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'dockerflow.django',
     'django.contrib.sites',
     'django.contrib.flatpages',
     'allauth',
@@ -157,22 +153,22 @@ ACCOUNT_FORMS = {
 }
 
 ####### Faktury ##############
-FAKTURY_API_KEY = read_secret('faktury_api_key.txt')
+FAKTURY_API_KEY = os.environ.get("FAKTURY_API_KEY", "")
 INVOICE_ISSUER = 'Mgr. Peter Kovács'
 
 
 ####### Email ################
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-
-EMAIL_HOST = 'smtp-relay.gmail.com'
-EMAIL_PORT = '587'
-EMAIL_USE_TLS = True
+EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+EMAIL_FILE_PATH = BASE_DIR / 'emails'
 
 DEFAULT_FROM_EMAIL = 'noreply@strom.sk'
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 ADMINS = [
     ('Kovacs', 'kovacs@strom.sk'),
-    ('Masrna','michal.masrna@strom.sk'), 
+    ('Masrna','michal.masrna@strom.sk'),
     ('Smilnak', 'martin.smilnak@strom.sk')
 ]
+
+
+globals().update(load_extra_settings())
