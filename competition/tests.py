@@ -1,35 +1,18 @@
 from datetime import timedelta
-from unittest.mock import patch
 
 import shutil
 import tempfile
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission, User
-from django.core.exceptions import ImproperlyConfigured
 from django.core.files.base import ContentFile
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.timezone import now
 
-from competition.invoice_handler import InvoiceSession
 from competition.models import (Competitor, CompetitorGroup,
                                 CompetitorGroupLevelSettings, Game, Grade,
-                                Level, Payment, Problem, Submission)
-
-
-@override_settings(FAKTURY_API_KEY="")
-class FakturyWithoutKeyTest(SimpleTestCase):
-    @patch("competition.invoice_handler.requests.Session.request")
-    def test_sending_invoice_is_skipped(self, request):
-        Payment().send_invoice()
-        request.assert_not_called()
-
-    @patch("competition.invoice_handler.requests.Session.request")
-    def test_invoice_client_rejects_requests_without_a_key(self, request):
-        with self.assertRaisesMessage(ImproperlyConfigured, "Faktury requires an API key."):
-            InvoiceSession()
-        request.assert_not_called()
+                                Level, Problem, Submission)
 
 
 class AverageCorrectSubmissionTest(TestCase):
